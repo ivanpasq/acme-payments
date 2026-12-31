@@ -1,0 +1,65 @@
+---
+# Source: service/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments
+  labels:
+    app.kubernetes.io/name: payments
+    app.kubernetes.io/version: "2.2.0"
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: payments
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30081
+---
+# Source: service/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  labels:
+    app.kubernetes.io/name: payments
+    app.kubernetes.io/version: "2.2.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payments
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: payments
+        app.kubernetes.io/version: "2.2.0"
+    spec:
+      containers:
+        - name: payments
+          image: "ghcr.io/ivanpasq/acme-payments:2.2.0"
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: STAGE
+              value: "dev"
+            - name: REGION
+              value: "eu-local"
+            - name: REFUNDS
+              value: "disabled"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
