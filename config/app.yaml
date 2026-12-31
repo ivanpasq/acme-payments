@@ -1,0 +1,5 @@
+# Application level: how the service behaves.
+# One file for all stages. Kargo promotes a change here like a new version.
+app:
+  env:
+    REFUNDS: "disabled"

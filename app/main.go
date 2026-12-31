@@ -16,6 +16,7 @@ type status struct {
 	Version string
 	Stage   string
 	Region  string
+	Refunds string
 	Error   error
 }
 
@@ -45,6 +46,7 @@ var page = template.Must(template.New("page").Parse(`<!DOCTYPE html>
  <h2>{{if .Error}}Payments failing{{else}}Payments working{{end}}</h2>
  {{with .Error}}<p>{{.}}</p>{{end}}
 	<p>Stage: {{.Stage}} · Region: {{.Region}}</p>
+	<p>Refunds: {{.Refunds}}</p>
 </div></body></html>`))
 
 func main() {
@@ -69,6 +71,8 @@ func main() {
 			Version: version,
 			Stage:   env("STAGE", "local"),
 			Region:  env("REGION", "local"),
+			// The same setting in every stage, from config/app.yaml.
+			Refunds: env("REFUNDS", "disabled"),
 			Error:   pay(),
 		})
 	})
