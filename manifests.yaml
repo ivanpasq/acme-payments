@@ -6,7 +6,7 @@ metadata:
   name: payments
   labels:
     app.kubernetes.io/name: payments
-    app.kubernetes.io/version: "2.2.0"
+    app.kubernetes.io/version: "2.2.1"
 spec:
   type: NodePort
   selector:
@@ -24,7 +24,7 @@ metadata:
   name: payments
   labels:
     app.kubernetes.io/name: payments
-    app.kubernetes.io/version: "2.2.0"
+    app.kubernetes.io/version: "2.2.1"
 spec:
   replicas: 2
   selector:
@@ -34,11 +34,11 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: payments
-        app.kubernetes.io/version: "2.2.0"
+        app.kubernetes.io/version: "2.2.1"
     spec:
       containers:
         - name: payments
-          image: "ghcr.io/ivanpasq/acme-payments:2.2.0"
+          image: "ghcr.io/ivanpasq/acme-payments:2.2.1"
           ports:
             - name: http
               containerPort: 8080
@@ -47,6 +47,8 @@ spec:
               value: "prod"
             - name: REGION
               value: "eu-west"
+            - name: PAYMENT_TIMEOUT
+              value: "2s"
             - name: REFUNDS
               value: "disabled"
           readinessProbe:
