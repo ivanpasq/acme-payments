@@ -3,10 +3,12 @@
 package main
 
 import (
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 // version is set at build time: -ldflags "-X main.version=2.2.0".
@@ -17,11 +19,22 @@ type status struct {
 	Stage   string
 	Region  string
 	Refunds string
+	Timeout string
 	Error   error
 }
 
 // pay is the one thing this service must do.
+// A payment takes 50ms, so a timeout that is too short makes it fail.
 func pay() error {
+	timeout, err := time.ParseDuration(env("PAYMENT_TIMEOUT", "2s"))
+	if err != nil {
+		return err
+	}
+	if timeout < 50*time.Millisecond {
+		time.Sleep(timeout)
+		return fmt.Errorf("timed out after %s", timeout)
+	}
+	time.Sleep(50 * time.Millisecond)
 	return nil
 }
 
@@ -46,7 +59,7 @@ var page = template.Must(template.New("page").Parse(`<!DOCTYPE html>
  <h2>{{if .Error}}Payments failing{{else}}Payments working{{end}}</h2>
  {{with .Error}}<p>{{.}}</p>{{end}}
 	<p>Stage: {{.Stage}} · Region: {{.Region}}</p>
-	<p>Refunds: {{.Refunds}}</p>
+	<p>Refunds: {{.Refunds}} · Payment timeout: {{.Timeout}}</p>
 </div></body></html>`))
 
 func main() {
@@ -71,8 +84,9 @@ func main() {
 			Version: version,
 			Stage:   env("STAGE", "local"),
 			Region:  env("REGION", "local"),
-			// The same setting in every stage, from config/app.yaml.
+			// The same settings in every stage, from config/app.yaml.
 			Refunds: env("REFUNDS", "disabled"),
+			Timeout: env("PAYMENT_TIMEOUT", "2s"),
 			Error:   pay(),
 		})
 	})

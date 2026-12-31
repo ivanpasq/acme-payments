@@ -3,3 +3,4 @@
 app:
   env:
     REFUNDS: "disabled"
+    PAYMENT_TIMEOUT: "2s"
